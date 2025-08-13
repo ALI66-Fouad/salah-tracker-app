@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>منظم الصلوات</title>
+    <meta name="theme-color" content="#16a34a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" id="manifest">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dbeafe 100%);
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+        
+        .app {
+            min-height: 100vh;
+            padding: 10px;
+            max-width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            color: #16a34a;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .nav-btn.active {
+            background: #16a34a;
+            color: white;
+        }
+        
+        .nav-btn:not(.active) {
+            background: white;
+            color: #16a34a;
+            border: 2px solid #16a34a;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .date-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .date-nav button {
+            background: #f3f4f6;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .date-nav h2 {
+            font-size: 18px;
+            color: #374151;
+        }
+        
+        .prayer-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        
+        .prayer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .prayer-item.completed {
+            border-color: #16a34a;
+            background: #f0fdf4;
+        }
+        
+        .prayer-item.sunnah {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .prayer-item.qada {
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+        
+        .prayer-name {
+            font-weight: bold;
+            color: #374151;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+        
+        .qada-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .qada-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .qada-btn.minus {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .qada-btn.plus {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .qada-count {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+            color: #f59e0b;
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stats-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stats-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+            transition: width 0.5s ease;
+        }
+        
+        .settings-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: #16a34a;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.4);
+            z-index: 1000;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #374151;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .today-indicator {
+            background: #16a34a;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <div class="header">
+            <h1>🕌 منظم الصلوات</h1>
+            <p>اللهم أعني على ذكرك وشكرك وحسن عبادتك</p>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn active" onclick="switchView('today')">اليوم</button>
+                <button class="nav-btn" onclick="switchView('stats')">الإحصائيات</button>
+            </div>
+        </div>
+
+        <!-- Today View -->
+        <div id="todayView">
+            <!-- Date Navigation -->
+            <div class="card">
+                <div class="date-nav">
+                    <button onclick="navigateDay(-1)">‹</button>
+                    <h2 id="currentDate">
+                        <span class="today-indicator" id="todayIndicator">اليوم</span>
+                        <span id="dateText"></span>
+                    </h2>
+                    <button onclick="navigateDay(1)">›</button>
+                </div>
+            </div>
+
+            <!-- Prayers -->
+            <div class="card">
+                <h3 class="section-title">الصلوات المفروضة</h3>
+                <div class="prayer-grid" id="prayersGrid"></div>
+            </div>
+
+            <!-- Sunnah (Today Only) -->
+            <div class="card" id="sunnahCard">
+                <h3 class="section-title">السنن</h3>
+                <div class="prayer-grid" id="sunnahGrid"></div>
+            </div>
+
+            <!-- Qada -->
+            <div class="card">
+                <h3 class="section-title">القضاء</h3>
+                <div class="prayer-grid" id="qadaGrid"></div>
+            </div>
+        </div>
+
+        <!-- Stats View -->
+        <div id="statsView" class="hidden">
+            <div class="card">
+                <h3 class="section-title">إحصائيات القضاء</h3>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 20px;">
+                    <div class="stats-card" style="background: #f0fdf4; border-radius: 12px;">
+                        <div class="stats-number" style="color: #16a34a;" id="completedCount">0</div>
+                        <div class="stats-label">مقضية</div>
+                    </div>
+                    <div class="stats-card" style="background: #fffbeb; border-radius: 12px;">
+                        <div class="stats-number" style="color: #f59e0b;" id="remainingCount">0</div>
+                        <div class="stats-label">متبقية</div>
+                    </div>
+                    <div class="stats-card" style="background: #eff6ff; border-radius: 12px;">
+                        <div class="stats-number" style="color: #3b82f6;" id="totalCount">0</div>
+                        <div class="stats-label">الإجمالي</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <label style="display: block; margin-bottom: 10px; font-weight: bold;">إجمالي الصلوات المطلوب قضاؤها:</label>
+                    <input type="number" id="totalInput" class="settings-input" onchange="updateTotal()">
+                </div>
+            </div>
+        </div>
+
+        <!-- FAB Button -->
+        <button class="fab" id="fabBtn" onclick="goToToday()">📅</button>
+    </div>
+
+    <script>
+        // App State
+        let currentView = 'today';
+        let selectedDate = new Date();
+        let currentDate = new Date();
+        let prayerData = {};
+        let totalMissed = 20075;
+
+        // Prayer names
+        const prayers = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+        const sunnah = ['سنة الفجر', 'سنة الظهر القبلية', 'سنة الظهر البعدية', 'سنة المغرب', 'سنة العشاء'];
+
+        // Initialize App
+        function init() {
+            loadData();
+            updateDisplay();
+            generateManifest();
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('salahTrackerMobile');
+            if (saved) {
+                const data = JSON.parse(saved);
+                prayerData = data.prayerData || {};
+                totalMissed = data.totalMissed || 20075;
+            }
+        }
+
+        // Save data
+        function saveData() {
+            localStorage.setItem('salahTrackerMobile', JSON.stringify({
+                prayerData,
+                totalMissed
+            }));
+        }
+
+        // Date helpers
+        function dateToString(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function isToday(date) {
+            return dateToString(date) === dateToString(currentDate);
+        }
+
+        // Get day data
+        function getDayData(date) {
+            const dateStr = dateToString(date);
+            return prayerData[dateStr] || {
+                prayers: {},
+                sunnah: {},
+                qada: {}
+            };
+        }
+
+        // Update day data
+        function updateDayData(date, newData) {
+            const dateStr = dateToString(date);
+            prayerData[dateStr] = {
+                ...prayerData[dateStr],
+                ...newData
+            };
+            saveData();
+            updateDisplay();
+        }
+
+        // Switch between views
+        function switchView(view) {
+            currentView = view;
+            
+            // Update navigation buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Show/hide views
+            document.getElementById('todayView').classList.toggle('hidden', view !== 'today');
+            document.getElementById('statsView').classList.toggle('hidden', view !== 'stats');
+            
+            // Update FAB
+            const fab = document.getElementById('fabBtn');
+            if (view === 'today' && !isToday(selectedDate)) {
+                fab.style.display = 'block';
+            } else {
+                fab.style.display = 'none';
+            }
+            
+            updateDisplay();
+        }
+
+        // Navigate days
+        function navigateDay(direction) {
+            selectedDate.setDate(selectedDate.getDate() + direction);
+            updateDisplay();
+        }
+
+        // Go to today
+        function goToToday() {
+            selectedDate = new Date();
+            updateDisplay();
+        }
+
+        // Update prayer status
+        function updatePrayerStatus(prayer, checked) {
+            const dayData = getDayData(selectedDate);
+            updateDayData(selectedDate, {
+                ...dayData,
+                prayers: {
+                    ...dayData.prayers,
+                    [prayer]: checked
+                }
+            });
+        }
+
+        // Update sunnah status
+        function updateSunnahStatus(sunnahPrayer, checked) {
+            const dayData = getDayData(selectedDate);
+            updateDayData(selectedDate, {
+                ...dayData,
+                sunnah: {
+                    ...dayData.sunnah,
+                    [sunnahPrayer]: checked
+                }
+            });
+        }
+
+        // Update qada count
+        function updateQadaCount(prayer, change) {
+            const dayData = getDayData(selectedDate);
+            const currentCount = dayData.qada[prayer] || 0;
+            const newCount = Math.max(0, currentCount + change);
+            
+            updateDayData(selectedDate, {
+                ...dayData,
+                qada: {
+                    ...dayData.qada,
+                    [prayer]: newCount
+                }
+            });
+        }
+
+        // Get total qada completed
+        function getTotalQadaCompleted() {
+            let total = 0;
+            Object.values(prayerData).forEach(dayData => {
+                if (dayData.qada) {
+                    Object.values(dayData.qada).forEach(count => {
+                        total += count || 0;
+                    });
+                }
+            });
+            return total;
+        }
+
+        // Update total
+        function updateTotal() {
+            totalMissed = parseInt(document.getElementById('totalInput').value) || 0;
+            saveData();
+            updateDisplay();
+        }
+
+        // Update display
+        function updateDisplay() {
+            if (currentView === 'today') {
+                updateTodayView();
+            } else if (currentView === 'stats') {
+                updateStatsView();
+            }
+        }
+
+        // Update today view
+        function updateTodayView() {
+            const dayData = getDayData(selectedDate);
+            const isTodaySelected = isToday(selectedDate);
+            
+            // Update date display
+            const todayIndicator = document.getElementById('todayIndicator');
+            todayIndicator.style.display = isTodaySelected ? 'inline' : 'none';
+            
+            document.getElementById('dateText').textContent = selectedDate.toLocaleDateString('ar-EG', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long'
+            });
+            
+            // Update prayers
+            const prayersGrid = document.getElementById('prayersGrid');
+            prayersGrid.innerHTML = '';
+            
+            prayers.forEach(prayer => {
+                const isCompleted = dayData.prayers[prayer] || false;
+                const item = document.createElement('div');
+                item.className = `prayer-item ${isCompleted ? 'completed' : ''}`;
+                item.innerHTML = `
+                    <span class="prayer-name">${prayer}</span>
+                    <div class="checkbox-container">
+                        <input type="checkbox" class="checkbox" ${isCompleted ? 'checked' : ''}
+                               onchange="updatePrayerStatus('${prayer}', this.checked)">
+                        <span>صليتها</span>
+                    </div>
+                `;
+                prayersGrid.appendChild(item);
+            });
+            
+            // Update sunnah (only for today)
+            const sunnahCard = document.getElementById('sunnahCard');
+            if (isTodaySelected) {
+                sunnahCard.style.display = 'block';
+                const sunnahGrid = document.getElementById('sunnahGrid');
+                sunnahGrid.innerHTML = '';
+                
+                sunnah.forEach(sunnahPrayer => {
+                    const isCompleted = dayData.sunnah[sunnahPrayer] || false;
+                    const item = document.createElement('div');
+                    item.className = `prayer-item sunnah ${isCompleted ? 'completed' : ''}`;
+                    item.innerHTML = `
+                        <span class="prayer-name">${sunnahPrayer}</span>
+                        <div class="checkbox-container">
+                            <input type="checkbox" class="checkbox" ${isCompleted ? 'checked' : ''}
+                                   onchange="updateSunnahStatus('${sunnahPrayer}', this.checked)">
+                            <span>صليتها</span>
+                        </div>
+                    `;
+                    sunnahGrid.appendChild(item);
+                });
+            } else {
+                sunnahCard.style.display = 'none';
+            }
+            
+            // Update qada
+            const qadaGrid = document.getElementById('qadaGrid');
+            qadaGrid.innerHTML = '';
+            
+            prayers.forEach(prayer => {
+                const count = dayData.qada[prayer] || 0;
+                const item = document.createElement('div');
+                item.className = 'prayer-item qada';
+                item.innerHTML = `
+                    <span class="prayer-name">${prayer} (قضاء)</span>
+                    <div class="qada-controls">
+                        <button class="qada-btn minus" onclick="updateQadaCount('${prayer}', -1)">-</button>
+                        <span class="qada-count">${count}</span>
+                        <button class="qada-btn plus" onclick="updateQadaCount('${prayer}', 1)">+</button>
+                    </div>
+                `;
+                qadaGrid.appendChild(item);
+            });
+            
+            // Update FAB visibility
+            const fab = document.getElementById('fabBtn');
+            fab.style.display = !isTodaySelected ? 'block' : 'none';
+        }
+
+        // Update stats view
+        function updateStatsView() {
+            const completed = getTotalQadaCompleted();
+            const remaining = Math.max(0, totalMissed - completed);
+            const progress = totalMissed > 0 ? (completed / totalMissed) * 100 : 0;
+            
+            document.getElementById('completedCount').textContent = completed.toLocaleString();
+            document.getElementById('remainingCount').textContent = remaining.toLocaleString();
+            document.getElementById('totalCount').textContent = totalMissed.toLocaleString();
+            document.getElementById('progressFill').style.width = `${Math.min(progress, 100)}%`;
+            document.getElementById('totalInput').value = totalMissed;
+        }
+
+        // Generate PWA manifest
+        function generateManifest() {
+            const manifest = {
+                "name": "منظم الصلوات",
+                "short_name": "الصلوات",
+                "description": "تطبيق لتنظيم وتتبع الصلوات والقضاء",
+                "start_url": "./",
+                "display": "standalone",
+                "background_color": "#f0fdf4",
+                "theme_color": "#16a34a",
+                "orientation": "portrait",
+                "icons": [
+                    {
+                        "src": "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="40" fill="#16a34a"/><text x="100" y="130" text-anchor="middle" fill="white" font-size="80" font-family="Arial">🕌</text></svg>'),
+                        "sizes": "192x192",
+                        "type": "image/svg+xml"
+                    },
+                    {
+                        "src": "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#16a34a"/><text x="256" y="340" text-anchor="middle" fill="white" font-size="200" font-family="Arial">🕌</text></svg>'),
+                        "sizes": "512x512",
+                        "type": "image/svg+xml"
+                    }
+                ]
+            };
+            
+            const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            document.getElementById('manifest').href = manifestURL;
+        }
+
+        // Register service worker for offline support
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                const CACHE_NAME = 'salah-tracker-v1';
+                const urlsToCache = ['./', 'data:text/html;charset=utf-8,' + encodeURIComponent(document.documentElement.outerHTML)];
+                
+                self.addEventListener('install', event => {
+                    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache)));
+                });
+                
+                self.addEventListener('fetch', event => {
+                    event.respondWith(
+                        caches.match(event.request).then(response => response || fetch(event.request))
+                    );
+                });
+            `;
+            
+            const swBlob = new Blob([swCode], {type: 'application/javascript'});
+            const swURL = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swURL);
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
